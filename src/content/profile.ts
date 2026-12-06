@@ -17,7 +17,7 @@ export const profile = {
   location: 'Chhatrapati Sambhajinagar, India',
   availability: 'Open to roles · Anywhere in India or remote',
   timezone: 'Asia/Kolkata',
-  resumePath: '/resume/Shreyas_Resume.pdf',
+  resumePath: import.meta.env.BASE_URL + 'resume/Shreyas_Resume.pdf',
   contact: {
     email: 'shreyasmudholkar12345@gmail.com',
     github: 'https://github.com/Shreyas-cpu',

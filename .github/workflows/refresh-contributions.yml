@@ -1,0 +1,52 @@
+name: Refresh GitHub contributions
+
+# Keeps the "Shipping cadence" chart current. Once a day it re-fetches the
+# public contribution calendar; if anything changed it commits the new data,
+# which makes Vercel redeploy, and it re-runs the GitHub Pages deploy.
+on:
+  schedule:
+    - cron: '30 0 * * *' # 00:30 UTC = 06:00 IST, daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh-contributions
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch contributions
+        run: node scripts/fetch-contributions.mjs
+
+      - name: Commit if changed
+        id: commit
+        run: |
+          if git diff --quiet -- src/content/contributions.ts; then
+            echo "No new contributions."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/contributions.ts
+          git commit -m "chore: refresh GitHub contributions"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN don't trigger other workflows, so start the Pages deploy explicitly.
+      - name: Redeploy GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
