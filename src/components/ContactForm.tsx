@@ -1,251 +1,102 @@
-import { useState, lazy, Suspense } from 'react'
-import { profileFacts } from '../content/profile'
-import { ErrorBoundary } from './ErrorBoundary'
+import { useState, type FormEvent } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { profile } from '../content/profile'
 
-const ContactOrbCanvas = lazy(() =>
-  import('./ContactOrbCanvas').then((m) => ({ default: m.ContactOrbCanvas }))
-)
+type Status = 'idle' | 'sending' | 'sent' | 'error'
 
-type FormStatus = 'idle' | 'submitting' | 'success' | 'error'
+const field =
+  'peer w-full border-b border-line bg-transparent pt-6 pb-3 text-lg text-text outline-none transition-colors placeholder-transparent focus:border-accent'
+const label =
+  'pointer-events-none absolute top-6 left-0 font-mono text-xs uppercase tracking-[0.14em] text-muted transition-all duration-300 peer-focus:top-0 peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-0'
 
+/** Contact form posting to FormSubmit, with a mailto fallback on failure. */
 export function ContactForm() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-    _honey: '',
-  })
-  const [status, setStatus] = useState<FormStatus>('idle')
-  const [errorMessage, setErrorMessage] = useState('')
+  const [status, setStatus] = useState<Status>('idle')
+  const [error, setError] = useState('')
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-
-    // Bot detection via honeypot field
-    if (formData._honey) {
-      setStatus('success')
-      return
-    }
-
-    setStatus('submitting')
-    setErrorMessage('')
-
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>
+    if (data._honey) return setStatus('sent')
+    setStatus('sending')
     try {
-      const targetEmail = profileFacts.contact.email
-      const endpoint = `https://formsubmit.co/ajax/${targetEmail}`
-
-      const response = await fetch(endpoint, {
+      const res = await fetch(`https://formsubmit.co/ajax/${profile.contact.email}`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          _subject: `[Portfolio Signal] Inquiry from ${formData.name}`,
+          name: data.name,
+          email: data.email,
+          message: data.message,
+          _subject: `Portfolio — message from ${data.name}`,
           _template: 'table',
           _captcha: 'false',
         }),
       })
-
-      const data = await response.json()
-
-      if (response.ok && (data.success === 'true' || data.success === true)) {
-        setStatus('success')
-        setFormData({ name: '', email: '', message: '', _honey: '' })
-      } else {
-        throw new Error(data.message || 'Submission failed. Please try again or use direct email.')
-      }
-    } catch (err: unknown) {
-      console.error('Contact submission error:', err)
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || 'The message could not be sent.')
+      form.reset()
+      setStatus('sent')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The message could not be sent.')
       setStatus('error')
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Unable to route transmission. You can reach out directly via email.'
-      )
     }
   }
 
-  if (status === 'success') {
-    return (
-      <div className="relative overflow-hidden flex h-full min-h-[380px] flex-col items-center justify-center border border-signal/40 bg-ink-soft/85 p-8 text-center shadow-[0_0_35px_rgba(255,138,61,0.15)] transition-all duration-500">
-        <ErrorBoundary fallback={null}>
-          <Suspense fallback={null}>
-            <ContactOrbCanvas />
-          </Suspense>
-        </ErrorBoundary>
-        <div className="relative z-10 flex flex-col items-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-signal bg-signal-soft text-signal shadow-[0_0_15px_rgba(255,138,61,0.25)]">
-            <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <span className="font-mono text-[11px] uppercase tracking-widest text-signal">
-            Transmission Confirmed
-          </span>
-          <h3 className="mt-2 font-display text-2xl font-bold text-paper">Signal Dispatched</h3>
-          <p className="mt-3 max-w-sm font-body text-sm leading-relaxed text-muted">
-            Your message has been routed directly to <span className="text-paper font-mono text-xs">{profileFacts.contact.email}</span>. I will review and respond shortly.
-          </p>
-          <button
-            onClick={() => setStatus('idle')}
-            className="mt-6 border border-line bg-ink/90 px-4 py-2 font-mono text-xs uppercase tracking-wider text-signal transition hover:border-signal hover:text-paper"
-          >
-            Send Another Signal ←
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  const mailtoFallback = `mailto:${profileFacts.contact.email}?subject=${encodeURIComponent(
-    `[Portfolio Signal] Inquiry from ${formData.name || 'Visitor'}`
-  )}&body=${encodeURIComponent(formData.message || '')}`
-
   return (
-    <div className="relative overflow-hidden border border-line/80 bg-ink-soft/80 p-6 sm:p-8 backdrop-blur shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
-      {/* 3D Reactive Orb Background */}
-      <ErrorBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <ContactOrbCanvas />
-        </Suspense>
-      </ErrorBoundary>
-
-      <form onSubmit={handleSubmit} className="pointer-events-none relative z-10">
-      {/* Honeypot field for bot protection (hidden) */}
-      <input
-        type="text"
-        name="_honey"
-        value={formData._honey}
-        onChange={handleChange}
-        style={{ display: 'none' }}
-        tabIndex={-1}
-        autoComplete="off"
-      />
-
-      <div className="grid gap-6">
-        <div className="pointer-events-auto">
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="name" className="font-mono text-xs uppercase tracking-normal text-muted">
-              Name
-            </label>
-            <span className="font-mono text-[10px] text-muted/60">REQUIRED</span>
-          </div>
-          <input
-            required
-            id="name"
-            name="name"
-            type="text"
-            value={formData.name}
-            onChange={handleChange}
-            disabled={status === 'submitting'}
-            className="w-full border-b border-line/90 bg-ink/40 px-3 py-2.5 font-body text-paper placeholder-muted/40 transition focus:border-signal focus:bg-ink/75 focus:outline-none disabled:opacity-50"
-            placeholder="Shreyas Mudholkar"
-          />
-        </div>
-
-        <div className="pointer-events-auto">
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="email" className="font-mono text-xs uppercase tracking-normal text-muted">
-              Email Address
-            </label>
-            <span className="font-mono text-[10px] text-muted/60">REQUIRED</span>
-          </div>
-          <input
-            required
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            disabled={status === 'submitting'}
-            className="w-full border-b border-line/90 bg-ink/40 px-3 py-2.5 font-body text-paper placeholder-muted/40 transition focus:border-signal focus:bg-ink/75 focus:outline-none disabled:opacity-50"
-            placeholder="shreyasmudholkar12345@gmail.com"
-          />
-        </div>
-
-        <div className="pointer-events-auto">
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="message" className="font-mono text-xs uppercase tracking-normal text-muted">
-              Message
-            </label>
-            <span className="font-mono text-[10px] text-muted/60">REQUIRED</span>
-          </div>
-          <textarea
-            required
-            id="message"
-            name="message"
-            rows={4}
-            value={formData.message}
-            onChange={handleChange}
-            disabled={status === 'submitting'}
-            className="w-full resize-none border-b border-line/90 bg-ink/40 px-3 py-2.5 font-body text-paper placeholder-muted/40 transition focus:border-signal focus:bg-ink/75 focus:outline-none disabled:opacity-50"
-            placeholder="How can we collaborate or what's on your mind?"
-          />
-        </div>
-
-        {status === 'error' && (
-          <div className="pointer-events-auto border border-red-500/40 bg-red-950/30 p-4 font-mono text-xs text-red-200">
-            <p className="font-semibold text-red-400">Transmission Alert:</p>
-            <p className="mt-1 text-muted/90">{errorMessage}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a
-                href={mailtoFallback}
-                className="inline-flex items-center gap-1.5 border border-red-400/50 bg-red-900/30 px-3 py-1 text-paper hover:bg-red-800/40"
-              >
-                Send via Email Client ↗
-              </a>
-              <button
-                type="button"
-                onClick={() => setStatus('idle')}
-                className="border border-line px-3 py-1 text-muted hover:text-paper"
-              >
-                Retry Form
-              </button>
-            </div>
-          </div>
-        )}
-
-        <button
-          type="submit"
-          disabled={status === 'submitting'}
-          data-magnetic
-          className="pointer-events-auto group mt-2 inline-flex h-11 w-full items-center justify-between border border-line bg-ink/90 px-5 font-mono text-xs uppercase tracking-normal text-paper transition hover:border-signal hover:text-signal disabled:cursor-not-allowed disabled:opacity-50 shadow-[0_0_20px_rgba(255,138,61,0.12)]"
-        >
-          <span className="flex items-center gap-2">
-            {status === 'submitting' && (
-              <span className="h-2 w-2 animate-ping rounded-full bg-signal" />
-            )}
-            {status === 'submitting' ? 'Transmitting Signal...' : 'Send Message'}
-          </span>
-          <svg
-            className="h-4 w-4 transition-transform group-hover:translate-x-1"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
+    <div className="relative min-h-[420px]">
+      <AnimatePresence mode="wait">
+        {status === 'sent' ? (
+          <motion.div
+            key="sent"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="flex h-full min-h-[420px] flex-col justify-center rounded-3xl border border-accent/40 bg-surface p-8"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-          </svg>
-        </button>
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-accent text-xl text-on-accent">✓</span>
+            <p className="mt-6 font-display text-3xl font-medium">Message sent.</p>
+            <p className="mt-2 text-muted">Thanks — I'll get back to you soon.</p>
+            <button type="button" onClick={() => setStatus('idle')} className="mt-8 w-fit font-mono text-xs uppercase tracking-[0.14em] text-accent">
+              Send another →
+            </button>
+          </motion.div>
+        ) : (
+          <motion.form key="form" onSubmit={submit} initial={false} exit={{ opacity: 0 }} className="space-y-8">
+            <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+            <div className="relative">
+              <input id="name" name="name" required placeholder="Name" className={field} disabled={status === 'sending'} />
+              <label htmlFor="name" className={label}>Your name</label>
+            </div>
+            <div className="relative">
+              <input id="email" name="email" type="email" required placeholder="Email" className={field} disabled={status === 'sending'} />
+              <label htmlFor="email" className={label}>Email</label>
+            </div>
+            <div className="relative">
+              <textarea id="message" name="message" required rows={4} placeholder="Message" className={`${field} resize-none`} disabled={status === 'sending'} />
+              <label htmlFor="message" className={label}>What are you building?</label>
+            </div>
 
-        <p className="pointer-events-none text-center font-mono text-[10px] tracking-wide text-muted/60">
-          Dispatches directly to {profileFacts.contact.email} • End-to-end verified
-        </p>
-      </div>
-    </form>
+            {status === 'error' && (
+              <p role="alert" className="rounded-2xl border border-line bg-surface p-4 text-sm text-muted">
+                {error}{' '}
+                <a className="text-accent underline underline-offset-4" href={`mailto:${profile.contact.email}`}>
+                  Email me directly instead.
+                </a>
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={status === 'sending'}
+              className="group flex h-14 w-full items-center justify-between rounded-full bg-accent px-7 font-mono text-sm uppercase tracking-[0.12em] text-on-accent transition-colors hover:bg-accent-hot disabled:opacity-60"
+            >
+              {status === 'sending' ? 'Sending…' : 'Send message'}
+              <span className="transition-transform duration-500 ease-out-expo group-hover:translate-x-1.5">→</span>
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

@@ -1,57 +1,22 @@
 import { useEffect, useState } from 'react'
 
-const SECTION_IDS = ['hero', 'about', 'experience', 'projects', 'leadership', 'skills', 'education', 'contact']
-
-/**
- * Uses IntersectionObserver to track which section is currently most
- * visible in the viewport. Returns the `id` of that section so the nav
- * can highlight the active link.
- */
-export function useActiveSection(): string {
-  const [active, setActive] = useState('hero')
+/** Returns the id of the section nearest the top third of the viewport. */
+export function useActiveSection(ids: readonly string[]) {
+  const [active, setActive] = useState<string>('')
 
   useEffect(() => {
-    const sections = SECTION_IDS
-      .map((id) => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[]
-
-    if (!sections.length) return
-
-    const ratios = new Map<string, number>()
-
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
+    if (!els.length) return
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          ratios.set(entry.target.id, entry.intersectionRatio)
-        })
-
-        // Find the section with the highest intersection ratio
-        let bestId = active
-        let bestRatio = -1
-
-        ratios.forEach((ratio, id) => {
-          if (ratio > bestRatio) {
-            bestRatio = ratio
-            bestId = id
-          }
-        })
-
-        if (bestId !== active && bestRatio > 0) {
-          setActive(bestId)
-        }
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id)
       },
-      {
-        // Multiple thresholds to get frequent updates
-        threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
-      },
+      // A thin band at ~35% of the viewport: whichever section crosses it is active.
+      { rootMargin: '-35% 0px -64% 0px' },
     )
-
-    sections.forEach((section) => observer.observe(section))
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [active])
+    els.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [ids])
 
   return active
 }

@@ -1,15 +1,37 @@
-import { StrictMode } from 'react'
+import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider } from 'react-router'
 import './index.css'
-import App from './App.tsx'
+import App from './App'
+import Home from './pages/Home'
+import NotFound from './pages/NotFound'
 
-// Auto-recover from stale Vite deployment chunk hashes
-window.addEventListener('vite:preloadError', () => {
-  window.location.reload()
-})
+const CaseStudy = lazy(() => import('./pages/CaseStudy'))
+
+// Recover from stale chunk hashes after a deploy.
+window.addEventListener('vite:preloadError', () => window.location.reload())
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <App />,
+    children: [
+      { index: true, element: <Home /> },
+      {
+        path: 'work/:slug',
+        element: (
+          <Suspense fallback={<div className="min-h-[100svh]" />}>
+            <CaseStudy />
+          </Suspense>
+        ),
+      },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 )

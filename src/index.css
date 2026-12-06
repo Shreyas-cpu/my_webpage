@@ -1,262 +1,307 @@
-@import '@fontsource/space-grotesk/400.css';
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/700.css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 @import 'tailwindcss';
 
-@theme {
-  --color-ink: #0b0e14;
-  --color-ink-soft: #121722;
-  --color-paper: #edeff3;
-  --color-muted: #a9b0bd;
-  --color-line: #263142;
-  --color-signal: #ff8a3d;
-  --color-signal-soft: rgb(255 138 61 / 14%);
-  --color-signal-cyan: #00f0ff;
-  --color-signal-cyan-soft: rgb(0 240 255 / 14%);
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+@font-face {
+  font-family: 'Clash Display';
+  src: url('/fonts/ClashDisplay-Variable.woff2') format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+  font-style: normal;
+}
+
+/* ------------------------------------------------------------------
+   Semantic theme tokens. Components ONLY use these (via Tailwind
+   utilities below). Swap palettes with <html data-theme="…">.
+   ------------------------------------------------------------------ */
+:root,
+[data-theme='noir'] {
+  --bg: #06080c;
+  --ink: #0b0e14;
+  --surface: #11161f;
+  --line: #1f2835;
+  --text: #edeff3;
+  --muted: #8e97a8;
+  --accent: #ff8a3d;
+  --accent-hot: #ffb27a;
+  --on-accent: #06080c;
+  --data: #5eead4;
+  --glow: 255 138 61; /* accent as RGB triplet for shaders/shadows */
+  color-scheme: dark;
+}
+
+[data-theme='lime'] {
+  --bg: #050505;
+  --ink: #0a0a0a;
+  --surface: #111111;
+  --line: #222222;
+  --text: #f2f2f2;
+  --muted: #8a8a8a;
+  --accent: #c6ff3d;
+  --accent-hot: #e4ff9a;
+  --on-accent: #050505;
+  --data: #7c8cff;
+  --glow: 198 255 61;
+  color-scheme: dark;
+}
+
+/* Light theme lands in the final phase (toggle). Tokens kept here so it's a drop-in. */
+[data-theme='light'] {
+  --bg: #f4f1ea;
+  --ink: #ece8df;
+  --surface: #ffffff;
+  --line: #d9d3c7;
+  --text: #0e0e10;
+  --muted: #5c5a55;
+  --accent: #e8622c;
+  --accent-hot: #c4501f;
+  --on-accent: #0e0e10;
+  --data: #1f6f6b;
+  --glow: 232 98 44;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hot: var(--accent-hot);
+  --color-on-accent: var(--on-accent);
+  --color-data: var(--data);
+
+  --font-display: 'Clash Display', 'Geist Variable', system-ui, sans-serif;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
 :root {
-  color-scheme: dark;
-  font-family: var(--font-body);
-  color: var(--color-paper);
-  background: var(--color-ink);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  /* ----------------------------------------------------------------
-     Standardized Motion Tokens (Rich Tabor standard)
-     ---------------------------------------------------------------- */
-  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
-  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
-  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
-
-  --ease-in-out-quad: cubic-bezier(0.455, 0.03, 0.515, 0.955);
-  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
-  --ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
-
   --dur-1: 120ms;
   --dur-2: 180ms;
   --dur-3: 240ms;
-  --dur-4: 300ms;
-  --dur-5: 500ms;
-  --dur-illustrative: 800ms;
+  --dur-4: 320ms;
+  --dur-5: 600ms;
+}
+
+@layer base {
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
-  background-color: var(--color-ink);
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgb(255 138 61 / 12%), transparent 42rem),
-    radial-gradient(circle at 100% 60%, rgb(255 138 61 / 5%), transparent 32rem),
-    linear-gradient(to right, rgba(38, 49, 66, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(38, 49, 66, 0.12) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-  background-attachment: fixed;
+  background: var(--bg);
+  overflow-x: clip;
 }
 
-/* ----------------------------------------------------------------
-   Scroll Progress Indicator Beam
-   ---------------------------------------------------------------- */
-#scroll-progress-beam {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 2.5px;
-  width: 0%;
-  background: linear-gradient(90deg, #ff8a3d, #ffb380, #ff8a3d);
-  box-shadow: 0 0 10px rgba(255, 138, 61, 0.8), 0 0 20px rgba(255, 138, 61, 0.4);
-  z-index: 100;
-  transition: width 60ms linear;
-  pointer-events: none;
-}
-
-/* ----------------------------------------------------------------
-   Lenis smooth scroll
-   ---------------------------------------------------------------- */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-/* ----------------------------------------------------------------
-   Custom Cursor Styling
-   ---------------------------------------------------------------- */
-@media (pointer: fine) {
-  html.custom-cursor-active,
-  html.custom-cursor-active * {
-    cursor: none !important;
-  }
-}
-
-* {
-  box-sizing: border-box;
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 a {
   color: inherit;
-}
-
-button,
-a {
-  outline-color: var(--color-signal);
-  outline-offset: 4px;
-}
-
-/* ----------------------------------------------------------------
-   Skip-to-content link (accessibility)
-   ---------------------------------------------------------------- */
-.skip-link {
-  position: absolute;
-  top: -100%;
-  left: 16px;
-  z-index: 9999;
-  padding: 8px 16px;
-  background: var(--color-signal);
-  color: var(--color-ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   text-decoration: none;
-  border-radius: 0;
-  transition: top var(--dur-2) var(--ease-out-quart);
 }
 
-.skip-link:focus {
-  top: 8px;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
-::selection {
-  color: var(--color-ink);
-  background: var(--color-signal);
+  .font-mono {
+    font-feature-settings: "calt" 0, "liga" 0;
+  }
 }
 
-/* ----------------------------------------------------------------
-   3D Tilt & Glare Card Foundations
-   ---------------------------------------------------------------- */
-.card-perspective-container {
-  perspective: 1200px;
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
-.card-tilt-inner {
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.card-glare {
+/* Film grain overlay */
+.grain {
   pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(255, 138, 61, 0.14) 0%,
-    rgba(255, 138, 61, 0.04) 30%,
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity var(--dur-2) var(--ease-out-cubic);
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1s steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-2%, -1%); }
+  100% { transform: translate(0, 0); }
 }
 
-.card-tilt-inner:hover .card-glare {
-  opacity: 1;
-}
-
-/* ----------------------------------------------------------------
-   Animations & Signal Lines
-   ---------------------------------------------------------------- */
-@keyframes signal-travel {
-  0% {
-    left: 0%;
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
-}
-
-.signal-divider-dot {
-  animation: signal-travel 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-
-/* Glowing cyber borders */
-.cyber-glow-border {
+/* Marker highlight: accent block sweeps in behind the text, text flips to on-accent. */
+.hl {
   position: relative;
+  display: inline;
+  padding: 0 0.12em;
+  margin: 0 -0.04em;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-size 900ms var(--ease-out-expo),
+    color 500ms var(--ease-out-expo) 150ms;
+}
+.hl[data-on='true'] {
+  background-size: 100% 100%;
+  color: var(--on-accent);
 }
 
-.cyber-glow-border::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  background: linear-gradient(135deg, rgba(255, 138, 61, 0.4), transparent 60%);
-  pointer-events: none;
-  z-index: 0;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity var(--dur-2) var(--ease-out-cubic);
+/* Underline variant (for long running text) */
+.hl-line {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  transition: background-size 900ms var(--ease-out-expo);
+}
+.hl-line[data-on='true'] {
+  background-size: 100% 2px;
 }
 
-.cyber-glow-border:hover::before {
-  opacity: 1;
+/* Infinite marquee */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 40s) linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
 }
 
-/* ----------------------------------------------------------------
-   Reduced motion accessibility
-   ---------------------------------------------------------------- */
+/* SplitText line masks */
+.split-line {
+  overflow: clip;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+/* Hairline grid used behind some sections */
+.grid-lines {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Page transitions (React Router viewTransition) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+}
+::view-transition-old(root) {
+  animation-name: vt-out;
+}
+::view-transition-new(root) {
+  animation-name: vt-in;
+}
+@keyframes vt-out {
+  to { opacity: 0; transform: translateY(-24px) scale(0.985); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(32px); }
+}
+
+@media (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-
-  .signal-divider-dot {
+  .grain,
+  .marquee {
     animation: none !important;
-    left: 50% !important;
-    opacity: 1 !important;
   }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
 
-  .card-tilt-inner {
-    transform: none !important;
-    transition: none !important;
-  }
+@keyframes scrollcue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
 
-  #scroll-progress-beam {
-    display: none !important;
-  }
+/* Pointer-following glow for SpotlightCard */
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--glow) / 0.13), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--dur-4) ease;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+.spotlight {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Terminal block cursor, appended to the end of the last line of a SplitReveal */
+.caret-after > :last-child > :last-child::after,
+.caret-after:not(:has(> *))::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.78em;
+  margin-left: 0.12em;
+  transform: translateY(0.06em);
+  background: currentColor;
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
 }
