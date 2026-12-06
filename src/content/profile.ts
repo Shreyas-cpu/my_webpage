@@ -36,9 +36,8 @@ export const stats = [
   { value: 25, suffix: '+', label: 'Hackathons' },
   { value: 5, suffix: '+', label: 'Wins & national finals' },
   { value: 6, suffix: '+', label: 'Products shipped at ETZEL' },
-  { value: 1000, suffix: '+', label: 'Community members' },
-  // TODO(confirm): brief notes some records show 8.05; 8.62 matches the resume.
-  { value: 8.62, decimals: 2, suffix: '', label: 'CGPA out of 10' },
+  { value: 1200, suffix: '+', label: 'Community members' },
+  { value: 8.26, decimals: 2, suffix: '', label: 'CGPA out of 10' },
 ] as const
 
 export const education = {
@@ -47,7 +46,7 @@ export const education = {
   city: 'Chhatrapati Sambhajinagar',
   degree: 'B.Tech, Computer Science & Engineering',
   graduating: 'May 2027',
-  cgpa: '8.62 / 10', // TODO(confirm): see stats note
+  cgpa: '8.26 / 10',
   extras: ['Minor in AI & ML', 'CSE Honors with Research'],
 } as const
 
