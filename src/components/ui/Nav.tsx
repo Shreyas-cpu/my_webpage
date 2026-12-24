@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { navItems, profile } from '../../content/profile'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { scrollToTarget, getLenis } from '../../lib/lenis'
+import { ThemeSwitch } from './ThemeSwitch'
 import { Scramble } from '../motion/Scramble'
 
 const ids = navItems.map((n) => n.href.slice(1))
@@ -86,6 +87,7 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <ThemeSwitch />
             <a
               href={profile.resumePath}
               target="_blank"

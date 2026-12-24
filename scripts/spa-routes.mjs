@@ -14,5 +14,7 @@ for (const slug of slugs) {
   mkdirSync(dir, { recursive: true })
   copyFileSync(index, new URL('index.html', dir))
 }
+mkdirSync(new URL('projects/', dist), { recursive: true })
+copyFileSync(index, new URL('projects/index.html', dist))
 copyFileSync(index, new URL('404.html', dist))
 console.log(`[spa-routes] ${slugs.length} case-study pages + 404.html`)

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { Nav } from './components/ui/Nav'
 import { Cursor } from './components/ui/Cursor'
 import { ScrollProgress } from './components/ui/ScrollProgress'
+import { Curtain } from './components/motion/Curtain'
 import { startLenis, getLenis } from './lib/lenis'
 
 /** Root layout: smooth scroll, nav, cursor, grain. Pages render in <Outlet />. */
@@ -29,6 +30,7 @@ export default function App() {
       <ScrollProgress />
       <Nav />
       <Outlet />
+      <Curtain />
       <Cursor />
       <div className="grain" aria-hidden />
     </>

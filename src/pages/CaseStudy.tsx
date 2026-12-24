@@ -4,6 +4,9 @@ import { caseStudies, getCaseStudy } from '../content/projects'
 import { SplitReveal } from '../components/motion/SplitReveal'
 import { Reveal } from '../components/motion/Reveal'
 import { Diagram } from '../components/Diagram'
+import { ProjectProp } from '../components/props/ProjectProp'
+import { RepoLink } from '../components/ui/RepoLink'
+import { getByCase } from '../content/gallery'
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { ScrollTrigger } from '../lib/motion'
 import NotFound from './NotFound'
@@ -32,15 +35,25 @@ export default function CaseStudy() {
           <Link to="/#work" className="font-mono text-xs uppercase tracking-[0.14em] text-muted transition-colors hover:text-accent">
             ← All work
           </Link>
-          <p className="mt-12 font-mono text-xs uppercase tracking-[0.14em] text-muted">
-            <span className="text-accent">{study.index}</span> — {study.kicker}
-          </p>
-          <SplitReveal as="h1" trigger="load" delay={0.15} className="mt-6 max-w-5xl font-display text-[clamp(3rem,9vw,8rem)] leading-[0.9] font-medium tracking-[-0.04em]">
-            {study.title}
-          </SplitReveal>
-          <Reveal delay={0.4} y={20}>
-            <TextFade className="mt-8 max-w-3xl text-[clamp(1.25rem,2.2vw,1.75rem)] leading-snug" delay={0.6}>{study.oneLiner}</TextFade>
-          </Reveal>
+          <div className="mt-12 grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+            <div className="min-w-0">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+                <span className="text-accent">{study.index}</span> — {study.kicker}
+              </p>
+              <SplitReveal as="h1" trigger="load" delay={0.15} className="mt-6 font-display text-[clamp(3rem,5.5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.04em]">
+                {study.title}
+              </SplitReveal>
+              <Reveal delay={0.4} y={20}>
+                <TextFade className="mt-8 text-[clamp(1.25rem,1.8vw,1.5rem)] leading-snug" delay={0.6}>{study.oneLiner}</TextFade>
+              </Reveal>
+              <Reveal delay={0.45} className="mt-8">
+                <RepoLink project={getByCase(study.slug)!} />
+              </Reveal>
+            </div>
+            <Reveal delay={0.35} className="min-w-0">
+              <ProjectProp kind={getByCase(study.slug)!.prop} title={study.title} />
+            </Reveal>
+          </div>
 
           <Reveal stagger={0.08} delay={0.5} className="mt-16 grid gap-8 border-t border-line pt-8 sm:grid-cols-3">
             {[

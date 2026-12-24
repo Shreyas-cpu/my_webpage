@@ -54,8 +54,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ['Model Context Protocol', 'SAP BTP', 'OData', 'Python', 'LLM agents'],
     tags: ['MCP', 'SAP BTP', 'OData', 'Governance'],
-    // TODO(confirm): brief says the repo is on GitHub as SAP_BTP_MCP — add the exact URL.
-    links: [{ label: 'GitHub profile', href: 'https://github.com/Shreyas-cpu' }],
+    links: [], // repo link comes from gallery.ts
     outcome: 'Approvals, vendor lookups, inventory and POs — through approved tools only.',
   },
   {
@@ -125,36 +124,41 @@ export const caseStudies: CaseStudy[] = [
   },
 ]
 
-export type MoreProject = { title: string; text: string; tags: string[]; href?: string; meta?: string }
+/** `id` points at the matching entry in gallery.ts (prop and repo link). */
+export type MoreProject = { id: string; title: string; text: string; tags: string[]; meta?: string }
 
 export const moreWork: MoreProject[] = [
   {
+    id: 'synapse',
     title: 'SYNAPSE-SWARM',
     meta: 'Final-year project · 2026–27',
     // TODO(confirm): brief asks for 2–3 lines on architecture/results.
     text: 'A multi-agent system that improves itself over time. Sole author, guided by Dr. Ayyakkannu Selvaraj.',
     tags: ['Multi-agent', 'Self-improvement', 'LLMs'],
-    href: 'https://github.com/Shreyas-cpu/Self-Improving-Multi-Agentic-System---SYNAPSE-SWARM',
   },
   {
+    id: 'astra',
     title: 'AstraAssist',
     meta: 'Smart India Hackathon · ISRO',
     text: 'A fully offline assistant that watches astronauts run experiments: CV observer, local Llama 3.2 harness, offline RAG for new SOPs, and voice alerts.',
     tags: ['Ollama', 'RAG', 'FastAPI', 'Piper TTS'],
   },
   {
+    id: '4d-humans',
     title: '4D-Humans-Realtime',
     meta: 'HMR 2.0',
     text: 'Orientation-agnostic 3D human mesh recovery that reconstructs astronaut postures in microgravity.',
     tags: ['PyTorch', 'OpenCV', 'ONNX'],
   },
   {
+    id: 'vigil',
     title: 'VIGIL VMS',
     meta: 'Client delivery',
     text: 'WhatsApp-first, QR-powered visitor management for commercial buildings.',
     tags: ['React', 'Node.js', 'PostgreSQL'],
   },
   {
+    id: 'notesphere',
     title: 'NoteSphere',
     meta: 'with Abid Abdulla & Manish Patil',
     text: 'A full-stack AI notes app.',

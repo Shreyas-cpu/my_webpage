@@ -305,3 +305,47 @@ html.lenis body {
 @keyframes caret-blink {
   50% { opacity: 0; }
 }
+
+/* ---- Project props (illustrated mock screens) ---- */
+.prop-flow { animation: prop-flow 1s linear infinite; }
+.prop-step { animation: prop-step 5s var(--ease-out-expo) infinite both; }
+.prop-pulse { animation: prop-pulse 1.6s ease-in-out infinite; }
+.prop-turn { animation: prop-turn 5s linear infinite; opacity: 0; }
+.prop-travel { offset-rotate: 0deg; animation: prop-travel 4.5s var(--ease-in-out-cubic) infinite; }
+.prop-scan { animation: prop-scan 3.2s ease-in-out infinite alternate; }
+.prop-qr { animation: prop-qr 2.2s ease-in-out infinite alternate; }
+.prop-sway { animation: prop-sway 4s ease-in-out infinite alternate; }
+.prop-bar { transform-box: fill-box; transform-origin: bottom; animation: prop-bar 1.4s ease-in-out infinite alternate; }
+.prop-pop { transform-box: fill-box; transform-origin: center; animation: prop-pop 4s var(--ease-out-expo) infinite both; }
+.prop-type { transform-box: fill-box; transform-origin: left; animation: prop-type 5s var(--ease-out-expo) infinite both; }
+.prop-draw { stroke-dasharray: 1; animation: prop-draw 5s var(--ease-out-quart) infinite; }
+.prop-resolve { animation: prop-resolve 5s var(--ease-in-out-cubic) infinite; }
+@keyframes prop-flow { to { stroke-dashoffset: -20; } }
+@keyframes prop-step { 0% { opacity: 0; transform: translateY(8px); } 12%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes prop-pulse { 50% { opacity: 0.35; } }
+@keyframes prop-turn { 0%, 18% { opacity: 1; } 24%, 100% { opacity: 0; } }
+@keyframes prop-travel { from { offset-distance: 0%; } 80%, to { offset-distance: 100%; } }
+@keyframes prop-scan { to { transform: translateY(186px); } }
+@keyframes prop-qr { to { transform: translateY(62px); } }
+@keyframes prop-sway { from { translate: -6px 0; } to { translate: 6px -4px; } }
+@keyframes prop-bar { from { transform: scaleY(0.2); } }
+@keyframes prop-pop { 0% { transform: scale(0); } 14%, 100% { transform: scale(1); } }
+@keyframes prop-type { 0% { transform: scaleX(0); } 20%, 100% { transform: scaleX(1); } }
+@keyframes prop-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes prop-resolve { 0%, 30% { transform: none; } 60%, 92% { transform: translate(104px, 62px); } }
+@media (prefers-reduced-motion: reduce) {
+  [class*='prop-'] { animation: none !important; }
+  .prop-turn { opacity: 0; }
+}
+
+/* Theme switch: reveal the new palette as a growing circle (overrides the page transition). */
+html.theme-switching::view-transition-old(root) {
+  animation: none;
+}
+html.theme-switching::view-transition-new(root) {
+  animation: theme-reveal 700ms var(--ease-in-out-cubic);
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--tx) var(--ty)); }
+  to { clip-path: circle(var(--tr) at var(--tx) var(--ty)); }
+}

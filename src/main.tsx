@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 
 const CaseStudy = lazy(() => import('./pages/CaseStudy'))
+const Projects = lazy(() => import('./pages/Projects'))
 
 // Recover from stale chunk hashes after a deploy.
 window.addEventListener('vite:preloadError', () => window.location.reload())
@@ -22,6 +23,14 @@ const router = createBrowserRouter([
         element: (
           <Suspense fallback={<div className="min-h-[100svh]" />}>
             <CaseStudy />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'projects',
+        element: (
+          <Suspense fallback={<div className="min-h-[100svh]" />}>
+            <Projects />
           </Suspense>
         ),
       },

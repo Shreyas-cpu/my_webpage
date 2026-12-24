@@ -5,6 +5,9 @@ import { gsap, useGSAP, prefersReducedMotion } from '../lib/motion'
 import { Eyebrow } from '../components/ui/Eyebrow'
 import { SplitReveal } from '../components/motion/SplitReveal'
 import { Diagram } from '../components/Diagram'
+import { ProjectProp } from '../components/props/ProjectProp'
+import { RepoLink } from '../components/ui/RepoLink'
+import { getByCase } from '../content/gallery'
 import { CharCascade } from '../components/motion/CharCascade'
 import { TextFade } from '../components/motion/TextFade'
 
@@ -40,12 +43,10 @@ export function Work() {
         <div className="mt-20">
           {caseStudies.map((c, i) => (
             <div key={c.slug} data-card className="sticky mb-[12vh] last:mb-0" style={{ top: `calc(12vh + ${i * 18}px)`, zIndex: i + 1 }}>
-              <Link
-                to={`/work/${c.slug}`}
-                viewTransition
-                data-cursor-label="Read"
+              <article
                 className="group relative block origin-top overflow-hidden rounded-[28px] border border-line bg-surface transition-colors duration-500 hover:border-accent/60"
               >
+                <Link to={`/work/${c.slug}`} viewTransition data-cursor-label="Read" aria-label={`${c.title} case study`} className="absolute inset-0 z-[1]" />
                 <span data-shade aria-hidden className="pointer-events-none absolute inset-0 z-10 bg-black opacity-0" />
                 <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:p-14">
                   <div className="flex flex-col">
@@ -65,27 +66,21 @@ export function Work() {
                       <span className="mr-2 inline-block h-2 w-2 -translate-y-0.5 rounded-full bg-accent" />
                       {c.outcome}
                     </p>
-                    <span className="mt-8 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
-                      Read the case study
-                      <span className="inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-2">→</span>
-                    </span>
+                    <div className="mt-8 flex flex-wrap items-center gap-5">
+                      <span className="inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
+                        Read the case study
+                        <span className="inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-2">→</span>
+                      </span>
+                      <RepoLink project={getByCase(c.slug)!} className="relative z-[2]" />
+                    </div>
                   </div>
 
-                  <div className="flex flex-col justify-between gap-8 rounded-2xl border border-line bg-bg/60 p-5 sm:p-7">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Architecture</p>
+                  <div className="flex flex-col justify-center gap-6">
+                    <ProjectProp kind={getByCase(c.slug)!.prop} title={c.title} />
                     <Diagram nodes={c.flow} />
-                    <dl className="grid grid-cols-2 gap-4 border-t border-line pt-6">
-                      {c.metrics.slice(0, 2).map((m) => (
-                        <div key={m.label}>
-                          <dt className="sr-only">{m.label}</dt>
-                          <dd className="font-display text-3xl font-medium tracking-tight">{m.value}</dd>
-                          <dd className="mt-1 text-sm leading-snug text-muted">{m.label}</dd>
-                        </div>
-                      ))}
-                    </dl>
                   </div>
                 </div>
-              </Link>
+              </article>
             </div>
           ))}
         </div>
