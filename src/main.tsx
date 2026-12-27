@@ -2,12 +2,15 @@ import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import './index.css'
+import { animateFavicon } from './lib/favicon'
 import App from './App'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 
 const CaseStudy = lazy(() => import('./pages/CaseStudy'))
 const Projects = lazy(() => import('./pages/Projects'))
+
+animateFavicon()
 
 // Recover from stale chunk hashes after a deploy.
 window.addEventListener('vite:preloadError', () => window.location.reload())
